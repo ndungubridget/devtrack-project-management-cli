@@ -16,10 +16,9 @@ class Task:
         task_id=None
     ):
         """Initialize a task with its project and contributors."""
-
         self.title = title
         self.project_id = int(project_id)
-        self.assigned_to = assigned_to or []
+        self.assigned_to = assigned_to if assigned_to is not None else []
         self.status = status
         self.priority = priority
 
@@ -51,7 +50,7 @@ class Task:
     @status.setter
     def status(self, value):
         """Validate and update the task status."""
-        if value not in self.VALID_STATUSES:
+        if not isinstance(value, str) or value not in self.VALID_STATUSES:
             raise ValueError("Invalid task status.")
 
         self._status = value
@@ -64,7 +63,7 @@ class Task:
     @priority.setter
     def priority(self, value):
         """Validate and update the task priority."""
-        if value not in self.VALID_PRIORITIES:
+        if not isinstance(value, str) or value not in self.VALID_PRIORITIES:
             raise ValueError("Invalid task priority.")
 
         self._priority = value
@@ -92,12 +91,27 @@ class Task:
 
     def assign_contributor(self, user_id):
         """Assign a user to this task."""
-        user_id = int(user_id)
+        try:
+            user_id = int(user_id)
+        except (TypeError, ValueError):
+            raise ValueError("Contributor ID must be a number.")
 
         if user_id in self._assigned_to:
             raise ValueError("This contributor is already assigned.")
 
         self._assigned_to.append(user_id)
+
+    def remove_contributor(self, user_id):
+        """Remove a contributor from this task."""
+        try:
+            user_id = int(user_id)
+        except (TypeError, ValueError):
+            raise ValueError("Contributor ID must be a number.")
+
+        if user_id not in self._assigned_to:
+            raise ValueError("This contributor is not assigned.")
+
+        self._assigned_to.remove(user_id)
 
     def complete(self):
         """Mark the task as completed."""
