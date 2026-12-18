@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "title": "Build authentication system",
+        "project_id": 1,
+        "assigned_to": [
+            1
+        ],
+        "status": "In Progress",
+        "priority": "Medium"
+    },
+    {
+        "id": 2,
+        "title": "Build homepage",
+        "project_id": 2,
+        "assigned_to": [
+            1,
+            2
+        ],
+        "status": "Pending",
+        "priority": "High"
+    }
+]
