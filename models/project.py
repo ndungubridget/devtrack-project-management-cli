@@ -16,7 +16,6 @@ class Project:
         project_id=None
     ):
         """Initialize a project with validated details."""
-
         self.title = title
         self.description = description
         self.due_date = due_date
@@ -30,6 +29,7 @@ class Project:
 
         self.owner_id = int(owner_id)
         self._tasks = []
+        self._task_ids = []
 
     @property
     def title(self):
@@ -80,36 +80,49 @@ class Project:
         """Return a copy of the project's tasks."""
         return self._tasks.copy()
 
+    @property
+    def task_ids(self):
+        """Return the IDs of tasks belonging to this project."""
+        return self._task_ids.copy()
+
     def add_task(self, task):
         """Add a task to the project."""
-        if task in self._tasks:
+        if task.id in self._task_ids:
             raise ValueError("This task already belongs to the project.")
 
         self._tasks.append(task)
+        self._task_ids.append(task.id)
 
     def to_dict(self):
         """Convert the project into a dictionary for JSON storage."""
+        task_ids = [task.id for task in self._tasks]
+
         return {
             "id": self.id,
             "title": self.title,
             "description": self.description,
             "due_date": self.due_date,
             "owner_id": self.owner_id,
-            "task_ids": [
-                task.id for task in self._tasks
-            ]
+            "task_ids": task_ids or self._task_ids
         }
 
     @classmethod
     def from_dict(cls, data):
         """Create a Project object from a dictionary."""
-        return cls(
+        project = cls(
             title=data["title"],
             description=data["description"],
             due_date=data["due_date"],
             owner_id=data["owner_id"],
             project_id=data["id"]
         )
+
+        project._task_ids = [
+            int(task_id)
+            for task_id in data.get("task_ids", [])
+        ]
+
+        return project
 
     def __str__(self):
         """Return a readable representation of the project."""
