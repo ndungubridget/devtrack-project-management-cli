@@ -52,6 +52,22 @@ def test_add_project_to_user(temporary_data):
     assert projects[0].title == "DevTrack"
 
 
+def test_add_project_updates_user_relationship(temporary_data):
+    """Test that project creation saves the user's project ID."""
+    user = UserService.add_user("Bridget", "bridget@example.com")
+
+    project = ProjectService.add_project(
+        user.id,
+        "DevTrack",
+        "Project management system",
+        "2027-01-30"
+    )
+
+    saved_user = UserService.find_user(user.id)
+
+    assert project.id in saved_user.project_ids
+
+
 def test_reject_project_for_missing_user(temporary_data):
     """Test that projects require an existing owner."""
     with pytest.raises(ValueError):
@@ -113,6 +129,26 @@ def test_add_task_with_contributors(temporary_data):
 
     tasks = TaskService.get_project_tasks(project.id)
     assert len(tasks) == 1
+
+def test_add_task_updates_project_relationship(temporary_data):
+    """Test that task creation saves the project's task ID."""
+    user = UserService.add_user("Bridget", "bridget@example.com")
+
+    project = ProjectService.add_project(
+        user.id,
+        "DevTrack",
+        "Project management system",
+        "2027-01-30"
+    )
+
+    task = TaskService.add_task(
+        project.id,
+        "Build homepage"
+    )
+
+    saved_project = ProjectService.find_project(project.id)
+
+    assert task.id in saved_project.task_ids
 
 
 def test_reject_task_for_missing_project(temporary_data):
