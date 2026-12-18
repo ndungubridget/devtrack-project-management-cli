@@ -93,6 +93,38 @@ def display_tasks(project_id=None):
     console.print(table)
 
 
+def display_dashboard():
+    """Display an overview of DevTrack project activity."""
+    users = UserService.get_all_users()
+    projects = ProjectService.get_all_projects()
+    tasks = TaskService.get_all_tasks()
+
+    pending_tasks = sum(
+        1 for task in tasks if task.status == "Pending"
+    )
+
+    in_progress_tasks = sum(
+        1 for task in tasks if task.status == "In Progress"
+    )
+
+    completed_tasks = sum(
+        1 for task in tasks if task.status == "Completed"
+    )
+
+    table = Table(title="DevTrack Dashboard")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Total", style="green", justify="right")
+
+    table.add_row("Registered Users", str(len(users)))
+    table.add_row("Projects", str(len(projects)))
+    table.add_row("Total Tasks", str(len(tasks)))
+    table.add_row("Pending Tasks", str(pending_tasks))
+    table.add_row("In Progress Tasks", str(in_progress_tasks))
+    table.add_row("Completed Tasks", str(completed_tasks))
+
+    console.print(table)
+
+
 def create_parser():
     """Create the command-line argument parser."""
     parser = argparse.ArgumentParser(
@@ -190,6 +222,11 @@ def create_parser():
     )
     complete_task.add_argument("--task", type=int, required=True)
 
+    subparsers.add_parser(
+        "dashboard",
+        help="Display project activity summary"
+    )
+
     return parser
 
 
@@ -258,6 +295,9 @@ def run_command(args):
         console.print(
             f"[green]Task completed successfully: {task}[/green]"
         )
+
+    elif args.command == "dashboard":
+        display_dashboard()
 
 
 def main():
