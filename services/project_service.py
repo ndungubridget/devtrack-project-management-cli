@@ -1,5 +1,6 @@
 
 from models.project import Project
+from models.user import User
 from utils.storage import load_data, save_data
 from utils.logger import logger
 
@@ -19,16 +20,24 @@ class ProjectService:
     @classmethod
     def add_project(cls, user_id, title, description, due_date):
         """Create a project and associate it with an existing user."""
-        users = load_data(cls.USER_FILE)
+        user_records = load_data(cls.USER_FILE)
+        users = [
+            User.from_dict(record)
+            for record in user_records
+        ]
+
         projects = cls.get_all_projects()
 
         user = next(
-            (item for item in users if item["id"] == int(user_id)),
+            (item for item in users if item.id == int(user_id)),
             None
         )
 
         if user is None:
-            logger.warning("Project creation failed. User ID %s not found", user_id)
+            logger.warning(
+                "Project creation failed. User ID %s not found",
+                user_id
+            )
             raise ValueError(f"User with ID {user_id} was not found.")
 
         if any(
@@ -44,9 +53,10 @@ class ProjectService:
             title=title,
             description=description,
             due_date=due_date,
-            owner_id=user_id
+            owner_id=user.id
         )
 
+        user.add_project(new_project)
         projects.append(new_project)
 
         save_data(
@@ -54,11 +64,10 @@ class ProjectService:
             [project.to_dict() for project in projects]
         )
 
-        project_ids = user.get("project_ids", [])
-        project_ids.append(new_project.id)
-        user["project_ids"] = project_ids
-
-        save_data(cls.USER_FILE, users)
+        save_data(
+            cls.USER_FILE,
+            [item.to_dict() for item in users]
+        )
 
         logger.info(
             "Created project ID %s for user ID %s",
@@ -94,8 +103,13 @@ class ProjectService:
         )
 
     @classmethod
-    def update_project(cls, project_id, title=None,
-                       description=None, due_date=None):
+    def update_project(
+        cls,
+        project_id,
+        title=None,
+        description=None,
+        due_date=None
+    ):
         """Update project details and save the changes."""
         projects = cls.get_all_projects()
 

@@ -1,5 +1,6 @@
 
 from models.task import Task
+from models.project import Project
 from utils.storage import load_data, save_data
 from utils.validation import validate_contributors
 from utils.logger import logger
@@ -24,17 +25,25 @@ class TaskService:
         project_id = int(project_id)
         assigned_to = assigned_to or []
 
-        projects = load_data(cls.PROJECT_FILE)
+        project_records = load_data(cls.PROJECT_FILE)
+        projects = [
+            Project.from_dict(record)
+            for record in project_records
+        ]
+
         users = load_data(cls.USER_FILE)
         tasks = cls.get_all_tasks()
 
         project = next(
-            (item for item in projects if item["id"] == project_id),
+            (item for item in projects if item.id == project_id),
             None
         )
 
         if project is None:
-            logger.warning("Task creation failed. Project ID %s not found", project_id)
+            logger.warning(
+                "Task creation failed. Project ID %s not found",
+                project_id
+            )
             raise ValueError(
                 f"Project with ID {project_id} was not found."
             )
@@ -48,6 +57,7 @@ class TaskService:
             priority=priority
         )
 
+        project.add_task(new_task)
         tasks.append(new_task)
 
         save_data(
@@ -55,11 +65,10 @@ class TaskService:
             [task.to_dict() for task in tasks]
         )
 
-        task_ids = project.get("task_ids", [])
-        task_ids.append(new_task.id)
-        project["task_ids"] = task_ids
-
-        save_data(cls.PROJECT_FILE, projects)
+        save_data(
+            cls.PROJECT_FILE,
+            [item.to_dict() for item in projects]
+        )
 
         logger.info(
             "Created task ID %s in project ID %s",
@@ -122,8 +131,14 @@ class TaskService:
         return task
 
     @classmethod
-    def update_task(cls, task_id, title=None, status=None,
-                    priority=None, assigned_to=None):
+    def update_task(
+        cls,
+        task_id,
+        title=None,
+        status=None,
+        priority=None,
+        assigned_to=None
+    ):
         """Update task details and persist the changes."""
         tasks = cls.get_all_tasks()
 
