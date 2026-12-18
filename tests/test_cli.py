@@ -103,3 +103,11 @@ def test_parser_accepts_update_task():
     assert args.status == "In Progress"
     assert args.priority == "High"
     assert args.contributors == [1, 2]
+
+def test_parser_accepts_dashboard():
+    """Test parsing the dashboard command."""
+    parser = main.create_parser()
+
+    args = parser.parse_args(["dashboard"])
+
+    assert args.command == "dashboard"
