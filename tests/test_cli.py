@@ -1,4 +1,7 @@
 
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 import main
 
 
@@ -104,6 +107,7 @@ def test_parser_accepts_update_task():
     assert args.priority == "High"
     assert args.contributors == [1, 2]
 
+
 def test_parser_accepts_dashboard():
     """Test parsing the dashboard command."""
     parser = main.create_parser()
@@ -111,3 +115,32 @@ def test_parser_accepts_dashboard():
     args = parser.parse_args(["dashboard"])
 
     assert args.command == "dashboard"
+
+
+def test_run_command_add_user(monkeypatch):
+    """Test executing the add-user command."""
+    mock_user = Mock()
+    mock_user.__str__ = Mock(
+        return_value="Bridget (bridget@example.com)"
+    )
+
+    mock_add_user = Mock(return_value=mock_user)
+
+    monkeypatch.setattr(
+        main.UserService,
+        "add_user",
+        mock_add_user
+    )
+
+    args = SimpleNamespace(
+        command="add-user",
+        name="Bridget",
+        email="bridget@example.com"
+    )
+
+    main.run_command(args)
+
+    mock_add_user.assert_called_once_with(
+        "Bridget",
+        "bridget@example.com"
+    )
