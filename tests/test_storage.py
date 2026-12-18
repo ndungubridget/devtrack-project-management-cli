@@ -109,3 +109,21 @@ def test_save_data_removes_temporary_file(temporary_data):
     temporary_path = temporary_data / "users.json.tmp"
 
     assert not temporary_path.exists()
+
+def test_save_data_removes_temporary_file_after_failure(
+    temporary_data, monkeypatch
+):
+    """Test temporary file cleanup when saving fails."""
+
+    def raise_error(*args):
+        raise OSError("Save failed")
+
+    monkeypatch.setattr(storage.os, "replace", raise_error)
+
+    with pytest.raises(OSError, match="Save failed"):
+        storage.save_data("users.json", [{"id": 1}])
+
+    temporary_path = temporary_data / "users.json.tmp"
+
+    assert not temporary_path.exists()
+    
