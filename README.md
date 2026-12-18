@@ -78,13 +78,14 @@ devtrack-project-management-cli/
 └── logs/
 ```
 
+#
 ## 5. Installation and Setup
 
 ### Requirements
 
 - Python 3.10 or later
 - Git
-- uv package manager
+- pip
 
 ### Clone the repository
 
@@ -96,7 +97,7 @@ cd devtrack-project-management-cli
 ### Create a virtual environment
 
 ```bash
-uv venv
+python3 -m venv .venv
 ```
 
 ### Activate the environment
@@ -110,9 +111,9 @@ source .venv/bin/activate
 ### Install dependencies
 
 ```bash
-uv pip install -r requirements.txt
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements.txt
 ```
-
 ## 6. CLI Usage
 
 Run commands from the project directory.
