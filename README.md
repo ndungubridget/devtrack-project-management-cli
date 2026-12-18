@@ -1,4 +1,3 @@
-
 # DevTrack Project Management CLI
 
 ## 1. Project Overview
@@ -22,6 +21,8 @@ The application uses Object-Oriented Programming (OOP), JSON file storage, and c
 - Validate user input and handle errors.
 - Record application activities using logging.
 - Display information using Rich tables.
+- Display a project activity dashboard.
+- Maintain relationships between users, projects, and tasks.
 
 ## 3. Technologies Used
 
@@ -71,7 +72,8 @@ devtrack-project-management-cli/
 │   ├── __init__.py
 │   ├── test_models.py
 │   ├── test_services.py
-│   └── test_cli.py
+│   ├── test_cli.py
+│   └── test_storage.py
 │
 └── logs/
 ```
@@ -181,6 +183,12 @@ python3 main.py update-task --task 1 --title "Build authentication" --status "In
 python3 main.py complete-task --task 1
 ```
 
+### View the project dashboard
+
+```bash
+python3 main.py dashboard
+```
+
 ### View available commands
 
 ```bash
@@ -191,11 +199,13 @@ python3 main.py --help
 
 DevTrack stores application records in JSON files.
 
-- `users.json` stores user information.
-- `projects.json` stores project information.
-- `tasks.json` stores task information.
+- `users.json` stores user information and project references.
+- `projects.json` stores project information and task references.
+- `tasks.json` stores task information and contributor assignments.
 
 The application loads records from these files and saves changes when users create, edit, or complete records.
+
+The storage module also handles missing files, empty files, invalid JSON, and failed save operations.
 
 ## 8. Testing
 
@@ -208,14 +218,19 @@ python3 -m pytest tests/ -v
 The tests cover:
 
 - Model creation and validation.
+- Inheritance and encapsulation.
 - User registration.
 - Project creation and editing.
 - Task creation and assignment.
+- User-project relationships.
+- Project-task relationships.
 - Task completion.
-- JSON persistence.
-- CLI argument parsing.
+- JSON loading and saving.
+- Invalid and missing JSON files.
+- Temporary file cleanup after failed saves.
+- CLI argument parsing and command execution.
 
-Current test result: 26 tests passed.
+Latest test result: 51 tests passed.
 
 ## 9. Logging
 
@@ -237,7 +252,9 @@ The application uses:
 - Encapsulation through properties and setters.
 - Class methods for retrieving and reconstructing records.
 - Unique ID counters for users, projects, and tasks.
-- Object relationships between users, projects, and tasks.
+- One-to-many relationships between users and projects.
+- One-to-many relationships between projects and tasks.
+- Contributor assignments between tasks and users.
 
 ## 11. Known Limitations
 
@@ -253,4 +270,3 @@ Developed as a Python Project Management CLI summative project.
 GitHub repository:
 
 https://github.com/ndungubridget/devtrack-project-management-cli
-
